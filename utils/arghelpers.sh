@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 handle_option() {
   # default impl: unknown option, die
   # return the number of args consumed by the option so the caller can shift them

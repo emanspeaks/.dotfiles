@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 is_link_match() {
   local src=$(readlink -f "$1")
   local dest="$2"

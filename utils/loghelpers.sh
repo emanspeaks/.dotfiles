@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 export DEBUG=${DEBUG:-0}
 export TRACE=${TRACE:-0}
 DEBUGSTYLE=$(stylecombo $LTGRAY $DKGREENBG $BOLD)

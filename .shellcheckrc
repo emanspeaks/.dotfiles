@@ -1,0 +1,11 @@
+shell=bash
+external-sources=true
+
+# Disabled to preserve behavior (fixing would change word splitting or semantics).
+# Sourced helpers set variables read by their callers, so unused/indirect findings are noise.
+disable=SC1090,SC1091
+disable=SC2034,SC2128,SC2145
+disable=SC2086,SC2046,SC2207,SC2155
+disable=SC2162,SC2181,SC2166,SC2015
+disable=SC2000,SC2001,SC2005
+disable=SC2317,SC2329

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 array_contains() {
   local match="$1"
   shift

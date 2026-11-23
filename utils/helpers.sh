@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 . "$DOTUTILS/bashhelpers.sh"
 . "$DOTUTILS/pathhelpers.sh"
 . "$DOTUTILS/loghelpers.sh"

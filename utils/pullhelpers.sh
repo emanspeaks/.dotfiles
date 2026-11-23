@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 pull_src_dest_skiplevel_noln() {
   local src="$1"
   local dest="$2"
