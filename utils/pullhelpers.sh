@@ -3,14 +3,18 @@ pull_src_dest_skiplevel_noln() {
   local src="$1"
   local dest="$2"
   local skiplevel="$3"
-  local noln=($(echo "${@:4}" | sort -u))  # remove duplicates just in case
+  local noln=()
+  unique_into noln "${@:4}"  # remove duplicates just in case
   debug "$BASH_SOURCE" "$LINENO" "pull_src_dest_skiplevel_noln src=$src dest=$dest skiplevel=$skiplevel noln=(${noln[@]})"
   breakpoint "$BASH_SOURCE" "$LINENO"
 
   # get the first path part of each src path
-  local srclen=$(( $(echo "$src" | wc -m) + 1 ))  # add 1 for trailing slash
-  # readarray -t first < <(find -L "$src" -type f -o -type l | cut -c $srclen- | cut -d/ -f1 | sort -u)
-  readarray -t first < <(find "$src" -mindepth 1 -maxdepth 1 \( -type f -o -type l -o \( -type d -a ! -empty \) \) | cut -c $srclen- | sort -u)
+  local first=()
+  list_top_entries "$src" first
+  # strip trailing slashes from src and dest before we concatenate with $p,
+  # otherwise we might end up with double slashes which can cause problems with string-matching paths
+  local srcbase="${src%/}"
+  local destbase="${dest%/}"
   for p in "${first[@]}"; do
     [[ -z "$p" ]] && die "Unexpected empty path part for src=$src dest=$dest first=(${first[@]})"
     debug "$BASH_SOURCE" "$LINENO" src=$src dest=$dest p=$p
@@ -26,21 +30,25 @@ pull_src_dest_skiplevel_noln() {
       case "$nolnentry" in
         "$p") debug "$BASH_SOURCE" "$LINENO" "${INVERT}Skipping $p${NOINVERT}"; skip=1; break ;;
         "$p/") debug "$BASH_SOURCE" "$LINENO" "dir in noln, will skip if hit: $p/"; skipdir=1 ;;
-        "$p/"*) pnoln+=($(strip_left_path_part "$nolnentry" "$p")); debug "$BASH_SOURCE" "$LINENO" "pnoln=(${pnoln[@]})" ;;
+        "$p/"*) pnoln+=("${nolnentry#"$p/"}"); debug "$BASH_SOURCE" "$LINENO" "pnoln=(${pnoln[@]})" ;;
       esac
     done
     [[ $skip ]] && continue
 
-    # make sure to strip trailing slashes from src and dest before we concatenate with $p,
-    # otherwise we might end up with double slashes which can cause problems with string-matching paths
-    local srcp="$(strip_trailing_slash "$src")/$p"
-    local destp="$(strip_trailing_slash "$dest")/$p"
+    local srcp="$srcbase/$p"
+    local destp="$destbase/$p"
     debug "$BASH_SOURCE" "$LINENO" "srcp=$srcp destp=$destp"
 
     # is it a file?  if so, try to link it
     if [[ -f "$srcp" ]] && [[ $skiplevel -le 0 ]]; then
       debug "$BASH_SOURCE" "$LINENO" "Linking file $destp to $srcp"
       try_set_link "$srcp" "$destp"
+      continue
+    fi
+
+    # a file below the skip level is not linked, and is not an error either
+    if [[ -f "$srcp" ]]; then
+      debug "$BASH_SOURCE" "$LINENO" "${INVERT}skiplevel $skiplevel greater than 0, skipping file $srcp${NOINVERT}"
       continue
     fi
 
@@ -60,7 +68,7 @@ pull_src_dest_skiplevel_noln() {
           debug "$BASH_SOURCE" "$LINENO" "destp is ln $destp -> $linktgt"
           if [[ "$linktgt" == "$DOTPKGDIR/"* ]]; then
             # is it already the link we want?  if so, skip it.
-            is_link_match "$srcp" "$destp" 1  # 1=let is_link_match die
+            is_link_match "$srcp" "$destp"
             case $? in
               0)
                 debug "$BASH_SOURCE" "$LINENO" "link already exists, skipping"
@@ -104,8 +112,8 @@ pull_src_dest_skiplevel_noln() {
       fi
       # if we got here, we need to merge, or we need to skip but still need to descend the tree.
       # either the dir exists or we aren't supposed to make a link
-      local pkgdir=$(extract_pkgdir_from_path "$srcp")
-      local prel=$(strip_pkgdir_from_path "$srcp")
+      local pkgdir prel
+      split_pkgdir_path "$srcp" pkgdir prel
       if should_skip_recurse_pkgdir_path "$pkgdir" "$prel"; then
         debug "$BASH_SOURCE" "$LINENO" "${INVERT}Path $prel is in pkgdir norecurse${NOINVERT}"
         continue

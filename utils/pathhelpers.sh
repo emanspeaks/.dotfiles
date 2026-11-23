@@ -1,5 +1,7 @@
+DOTPKGDIR_REAL="$(realpath "$DOTPKGDIR")"
+
 pkg_name_to_pkgdir() {
-  echo "$(realpath "$DOTPKGDIR")/$1"
+  echo "$DOTPKGDIR_REAL/$1"
 }
 
 abs_path_cwd() {
@@ -39,17 +41,21 @@ strip_pkgdirroot_from_path() {
 }
 
 pkgdir_to_name() {
-  strip_pkgdirroot_from_path "$1" | cut -d/ -f1
+  local pkgdir prel
+  split_pkgdir_path "$1" pkgdir prel
+  echo "${pkgdir##*/}"
 }
 
 extract_pkgdir_from_path() {
-  local relpath=$(strip_pkgdirroot_from_path "$1")
-  pkg_name_to_pkgdir "${relpath%%/*}"
+  local pkgdir prel
+  split_pkgdir_path "$1" pkgdir prel
+  echo "$pkgdir"
 }
 
 strip_pkgdir_from_path() {
-  local relpath=$(strip_pkgdirroot_from_path "$1")
-  echo "${relpath#*/}"
+  local pkgdir prel
+  split_pkgdir_path "$1" pkgdir prel
+  echo "$prel"
 }
 
 strip_left_path_part() {
@@ -62,4 +68,16 @@ strip_trailing_slash() {
 
 strip_leftmost_path_part() {
   echo "${1#*/}"
+}
+
+# Splits a path under DOTPKGDIR into its package dir ($2) and the path within it ($3)
+# Dies if the path is not under DOTPKGDIR
+split_pkgdir_path() {
+  local -n _split_pkgdir="$2" _split_prel="$3"
+  local path
+  path=$(abs_path_cwd "$1" "")
+  [[ "$path" == "$DOTPKGDIR/"* ]] || die "Path $path is not in DOTPKGDIR=$DOTPKGDIR"
+  local relpath="${path#"$DOTPKGDIR/"}"
+  _split_pkgdir="$DOTPKGDIR_REAL/${relpath%%/*}"
+  _split_prel="${relpath#*/}"
 }

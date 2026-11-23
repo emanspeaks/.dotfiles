@@ -12,6 +12,7 @@ handle_positional_args() {
 }
 
 parse_args() {
+  local consumed
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --debug)
@@ -28,7 +29,9 @@ parse_args() {
         ;;
       -*)
         handle_option "$@"
-        shift $?
+        consumed=$?
+        [ "$consumed" -gt 0 ] || die "handle_option consumed no arguments for $1"
+        shift "$consumed"
         ;;
       *)
         break

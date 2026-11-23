@@ -17,9 +17,9 @@ info "Preparing to drop package $droppkg from $DOTMACHFILE"
 
 # check if it's already in the file
 
-if grep -qx "//$droppkg" "$DOTMACHFILE"; then
+if pkg_in_machfile "//$droppkg"; then
   warn "Package $droppkg already marked for drop"
-elif ! grep -qx "$droppkg" "$DOTMACHFILE"; then
+elif ! pkg_in_machfile "$droppkg"; then
   error "Package $droppkg not found in $DOTMACHFILE. Nothing to drop."
   exit 1
 else

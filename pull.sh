@@ -20,7 +20,7 @@ filepkgs=$(parse_pattern_file "$DOTMACHFILE")
 if [ -n "$inputpkgs" ]; then
   pkgs=()
   for pkg in "${inputpkgs[@]}"; do
-    if grep -qx "$pkg" <<< "$filepkgs"; then
+    if grep -qxF -- "$pkg" <<< "$filepkgs"; then
       pkgs+=("$pkg")
     else
       die "Package $pkg not found in $DOTMACHFILE"

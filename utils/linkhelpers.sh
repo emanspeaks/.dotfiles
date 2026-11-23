@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
+# Dies with the message if $1 is 1, otherwise only logs it at debug level
+link_problem() {
+  local raise="$1" bashsrc="$2" linenum="$3"
+  shift 3
+  if [[ "$raise" == 1 ]]; then
+    die "$@"
+  else
+    debug "$bashsrc" "$linenum" "$@"
+  fi
+}
+
 is_link_match() {
   local src=$(readlink -f "$1")
   local dest="$2"
   local raise=$3
-
-  debug_or_die() {
-    local bashsrc="$1"
-    local linenum="$2"
-    shift 2
-    [[ "$raise" -eq 1 ]] && die "$@" || debug "$bashsrc" "$linenum" "$@"
-  }
 
   if [ -L "$dest" ]; then
     local linktgt=$(readlink -f "$dest")
@@ -17,10 +21,10 @@ is_link_match() {
       debug "$BASH_SOURCE" "$LINENO" "${INVERT}Link $dest already exists and is correct${NOINVERT}"
       return 0
     fi
-    debug_or_die "$BASH_SOURCE" "$LINENO" "Existing link $dest -> $linktgt does not match expected target $src"
+    link_problem "$raise" "$BASH_SOURCE" "$LINENO" "Existing link $dest -> $linktgt does not match expected target $src"
     return 2
   elif [ -e "$dest" ]; then
-    debug_or_die "$BASH_SOURCE" "$LINENO" "Target $dest exists but is not a link"
+    link_problem "$raise" "$BASH_SOURCE" "$LINENO" "Target $dest exists but is not a link"
     return 3
   else
     # maybe it's a Windows-ism or MSYS2-ism, but symlinks that "exist" do not pass the -e test,
@@ -122,7 +126,7 @@ replace_dir_with_link() {
   fi
 
   # check if it's in the noln for pkg before we proceed
-  local srcchk="$(strip_trailing_slash "$src")/"
+  local srcchk="${src%/}/"
   local noln=()
   filter_noln_for_path_nolnref "$srcchk" noln
   for nolnpath in "${noln[@]}"; do
@@ -136,8 +140,8 @@ replace_dir_with_link() {
   debug "$BASH_SOURCE" "$LINENO" rm -rfv "$dest"
   breakpoint "$BASH_SOURCE" "$LINENO"
   rm -rfv "$dest" || die "Failed to remove existing directory $dest"
-  # we will let the pull rebuild the link for us, there may be more work to do.
-  pull_src_dest_skiplevel_noln "$src" "$dest" 0 "${noln[@]}"
+  # dest is gone now, so link it to the whole directory
+  safe_link "$src" "$dest"
 }
 
 replace_link_with_dir() {
