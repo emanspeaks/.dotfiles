@@ -33,7 +33,7 @@ win_env_ensure_value() {
   local current="${winenv_ref[$key]}"
   if [[ "$current" != "$value" ]]; then
     warn "Setting Windows env var $key='$(path_echo $value)' (was '$(path_echo $current)')"
-    setx "$key" "$value" 2>&1 >/dev/null || die "Failed to set Windows env var $key='$(path_echo $value)'"
+    setx "$key" "$value" >/dev/null 2>&1 || die "Failed to set Windows env var $key='$(path_echo $value)'"
     return 1
   else
     debug "$BASH_SOURCE" "$LINENO" "Windows env var already $key='$(path_echo $value)'"
@@ -68,7 +68,7 @@ win_reg_set_value() {
   [ -z "$data" ] || dataflag='//d'
   # do not quote vars here; will cause syntax error in reg add
   # echo reg add $key //f $valflag $value $typeflag $type $dataflag $data
-  reg add $key //f $valflag $value $typeflag $type $dataflag $data 2>&1 >/dev/null || return 1
+  reg add $key //f $valflag $value $typeflag $type $dataflag $data >/dev/null 2>&1 || return 1
 }
 
 win_reg_ensure_value() {

@@ -2,7 +2,7 @@
 # this file is sourced by pull.sh, so any functions or variables there are available here
 
 mkdir -p ~/.local/fonts
-cd ~/.local/fonts
+cd ~/.local/fonts || return
 [ -f JetBrainsMonoNerdFontMono-Regular.ttf ] || curl -sfL https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz | tar -xvJ
 [ -f ArimoNerdFont-Regular.ttf ] || curl -sfL https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Arimo.tar.xz | tar -xvJ
 [ -f AtkynsonMonoNerdFontMono-Regular.otf ] || curl -sfL https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/AtkinsonHyperlegibleMono.tar.xz | tar -xvJ

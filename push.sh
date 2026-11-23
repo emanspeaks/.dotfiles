@@ -13,7 +13,7 @@ parse_args "$@"
 shift $#
 
 success "Pushing dotfiles packages..."
-cd "$DOTFILES"
+cd "$DOTFILES" || die "Cannot cd to $DOTFILES"
 git pull || warn "Failed to pull latest changes from git. Continuing with local copy of dotfiles."
 readarray -t pkgs < <(cat "$DOTMACHFILE" | sort -u)
 if [ -n "$singlepkg" ]; then

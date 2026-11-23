@@ -6,6 +6,7 @@
 	],
 	"settings": {
 		"claudeCode.allowDangerouslySkipPermissions": true,
+		"shellcheck.watchConfigFiles.workspace": true,
 		"files.exclude": {
 			"**/node_modules/**": true,
 			"pkgs/04-windows/home/git/**": true,

@@ -13,7 +13,7 @@ parse_args "$@"
 shift $#
 
 success "Pulling dotfiles packages..."
-cd "$DOTFILES"
+cd "$DOTFILES" || die "Cannot cd to $DOTFILES"
 git pull || warn "Failed to pull latest changes from git. Continuing with local copy of dotfiles."
 
 filepkgs=$(parse_pattern_file "$DOTMACHFILE")
@@ -80,6 +80,7 @@ echo
 if [ $failed -eq 0 ]; then
   rcscript=
   ppcmdline=$(tr -d '\0' < /proc/$PPID/cmdline)
+  # shellcheck disable=SC2088  # literal ~ for display only
   case "$ppcmdline" in
     *bash*) rcscript='~/.bashrc' ;;
     *zsh*) rcscript='~/.zshrc' ;;

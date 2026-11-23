@@ -15,6 +15,6 @@ alias_set() {
 }
 
 alias_rm() {
-  unset BASH_ALIASES["$1"]
+  unset "BASH_ALIASES[$1]"
   export_aliases
 }
