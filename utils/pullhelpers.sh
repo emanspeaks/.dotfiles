@@ -8,7 +8,8 @@ pull_src_dest_skiplevel_noln() {
 
   # get the first path part of each src path
   local srclen=$(( $(echo "$src" | wc -m) + 1 ))  # add 1 for trailing slash
-  readarray -t first < <(find -L "$src" -type f -o -type l | cut -c $srclen- | cut -d/ -f1 | sort -u)
+  # readarray -t first < <(find -L "$src" -type f -o -type l | cut -c $srclen- | cut -d/ -f1 | sort -u)
+  readarray -t first < <(find "$src" -mindepth 1 -maxdepth 1 \( -type f -o -type l -o \( -type d -a ! -empty \) \) | cut -c $srclen- | sort -u)
   for p in "${first[@]}"; do
     [[ -z "$p" ]] && die "Unexpected empty path part for src=$src dest=$dest first=(${first[@]})"
     debug "$BASH_SOURCE" "$LINENO" src=$src dest=$dest p=$p

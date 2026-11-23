@@ -20,3 +20,5 @@ scc:u
 qemu:u
 gdb:u
 gdb-multiarch:u
+gcc-fortran:u
+glab:u

@@ -1,4 +1,7 @@
 {
+  "env": {
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+  },
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": true
   },
@@ -13,15 +16,19 @@
   "effortLevel": "high",
   "tui": "fullscreen",
   "showThinkingSummaries": true,
+  "remoteControlAtStartup": false,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "switchModelsOnFlag": false,
   "old_statusLine": {
     "type": "command",
     "command": "npx -y ccusage statusline --visual-burn-rate emoji",
     "padding": 0
   },
-  "agentPushNotifEnabled": true,
-  "inputNeededNotifEnabled": true,
-  "remoteControlAtStartup": false,
-  "env": {
-    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
-  }
+  "model": "sonnet"
 }
