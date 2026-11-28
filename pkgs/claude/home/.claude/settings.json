@@ -29,6 +29,5 @@
     "type": "command",
     "command": "npx -y ccusage statusline --visual-burn-rate emoji",
     "padding": 0
-  },
-  "model": "opus"
+  }
 }
