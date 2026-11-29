@@ -163,6 +163,5 @@ zsh
 Zsh
 zsh-only
 zstyle
-
 Forgejo
 Codeberg
