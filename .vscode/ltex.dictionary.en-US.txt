@@ -158,3 +158,9 @@ zstyle
 
 nix-darwin
 nix-darwin
+json
+gh
+cesiumlang
+vscode-cesium
+chasingdaylight
+sqlite-knowledge-wiki

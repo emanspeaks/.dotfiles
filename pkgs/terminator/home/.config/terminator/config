@@ -1,0 +1,25 @@
+[global_config]
+  inactive_bg_color_offset = 0.8055555555555556
+  always_split_with_profile = True
+  putty_paste_style = True
+  putty_paste_style_source_clipboard = True
+  link_single_click = True
+[keybindings]
+[profiles]
+  [[default]]
+    foreground_color = "#ffffff"
+    scrollback_infinite = True
+    palette = "#000000:#aa0000:#00aa00:#aa5500:#0000aa:#aa00aa:#00aaaa:#aaaaaa:#555555:#ff5555:#55ff55:#ffff55:#5555ff:#ff55ff:#55ffff:#ffffff"
+    bold_is_bright = True
+    copy_on_selection = True
+    title_transmit_bg_color = "#c64600"
+    title_inactive_bg_color = "#3d3846"
+[layouts]
+  [[default]]
+    [[[window0]]]
+      type = Window
+      parent = ""
+    [[[child1]]]
+      type = Terminal
+      parent = window0
+[plugins]
