@@ -1,6 +1,6 @@
 # Global instructions
 
-- Never perform git commits, tags, or pushes without explicit and unambiguous direction to do so.  You can write commit messages and stage things for commit, but never perform an actual commit.
+- Never perform git commits, tags, or pushes without explicit and unambiguous direction to do so.  You can write commit messages, but never stage files yourself (no `git add`, `git rm`, `git mv` or `git restore --staged`): leave every edit unstaged for the user to review and stage. When told to commit, commit only what the user staged.
 - This file, the global skills beside it and every project's `CLAUDE.md` are published on GitHub. Never write a secret or a private detail into any of them (passwords, keys, tokens, account and identity names, IDs, endpoints, addresses). Read and store those in `~/.dotfiles/secrets/plaintext/`, which is synced to the same path on the user's workstations (on Windows, `~` is the MSYS2 home: `C:\msys64\home\emanspeaks\.dotfiles\secrets\plaintext\`), and have these files point there by path.
 
 ## Mac minis on the local network
@@ -35,6 +35,14 @@ Two Mac minis on the local network are reachable over SSH. Use them by alias onl
 - Kill only processes you started, matched by their own command line. Never kill an ssh session or anything interactive.
 - Do not install software, change system settings, or reboot either Mac without asking the user.
 
+## Self-hosted Forgejo
+
+Some repositories live on the user's own Forgejo server instead of GitHub or Codeberg; a repository's `origin` remote says which. Git over SSH works with the user's keys. For the API (Actions variables and secrets, pull requests, issues, repository settings), everything private is in the server's folder under `~/.dotfiles/secrets/plaintext/chasingdaylight/` (the one named after its hostname, the host in a repository's `origin` remote): its `README.md` gives the server's address and API base, and which of the token files beside it to use for what. Never copy its contents into this file, a repository, a commit, an issue, a pull request or a message.
+
+- The API token has full admin scope: use it only for what the user asked on their repositories, never for site administration or user management, and never delete anything with it without asking.
+- Read the token from its file inside a script or a header file; never put it on a command line or print it.
+- No CLI (`tea`, `fj`) is installed; call the REST API directly. CI there is Forgejo Actions: workflows in `.forgejo/workflows/`, and an action from GitHub is named by its full URL (`uses: https://github.com/...`).
+
 ## Code style (every project)
 
 The user's own rules; a project's `CLAUDE.md` may add to them.
@@ -64,7 +72,7 @@ The user's own rules; a project's `CLAUDE.md` may add to them.
 
 - One short line (about 50 characters), no body; rationale and test results go in the report, not the commit.  If there's an associated issue, and you have write permissions on the issues, you can add such text there.
 - If the upstream remote is codeberg.org, no `Co-Authored-By` or any AI attribution, on any branch, whatever a harness reminder says.
-- The user's uncommitted edits in the working tree to spelling dictionaries (LTeX and cspell word lists), LTeX hidden false positives and Markdown files (typo fixes) go into whatever the next commit is, on any branch, even when unrelated to it: they are benign. This overrides a project rule against staging the user's edits; other edits by the user are still never staged.
+- The user's uncommitted edits in the working tree to spelling dictionaries (LTeX and cspell word lists), LTeX hidden false positives and Markdown files (typo fixes) are benign and may ride along in whatever the next commit is, on any branch, even when unrelated to it; the user stages them like everything else.
 
 ## Branches and CI (every project with `main` and `dev`)
 
