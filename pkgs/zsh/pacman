@@ -1,0 +1,6 @@
+# List packages needed for pacman
+
+zsh
+fzf
+git
+curl

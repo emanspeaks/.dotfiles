@@ -40,6 +40,30 @@ secrets/decrypt.sh
 
 After `deploy.sh` completes, the `~/.local/bin/dot-*` convenience wrappers installed by the `base` package are available, so you no longer need to be in `~/.dotfiles` to run the scripts.
 
+### Supported systems
+
+| System | Package manager (`DOTPKGMGR`) | Notes |
+| --- | --- | --- |
+| Windows (MSYS2) | `msys2` (`pacboy`) | The only system where `userprofile/` trees are linked |
+| Debian, Ubuntu | `apt` | |
+| Fedora, RHEL | `dnf` | |
+| Arch | `pacman` | |
+| macOS | `nix-darwin` | See [macOS](#macos) |
+| other Linux with Nix | `nix` (`nix profile install`) | Fallback when none of the above is found |
+
+`utils/oshelpers.sh` sets `DOTOS` (`windows`, `linux` or `darwin`) and `utils/pkgmgrhelpers.sh` sets `DOTPKGMGR`, once per run; both are exported so the scripts a script starts do not detect again.  The manager is `msys2` inside MSYS2, `nix-darwin` on a Mac, and otherwise the first of `apt-get`, `dnf`, `pacman` and `nix` that is installed.  Set `DOTPKGMGR` yourself to override the choice.
+
+The scripts need bash 4.3 or newer.  The shell snippets they deploy work in both bash and zsh (see [Shell snippets](#shell-snippets)).
+
+### macOS
+
+macOS ships bash 3.2 and BSD tools, so the Macs get bash, GNU coreutils and everything else from [nix-darwin](https://github.com/nix-darwin/nix-darwin).  `utils/bootstrap.sh` runs before anything else in every script:
+
+- `deploy.sh` on a Mac without nix-darwin installs Nix (the official multi-user installer), writes `/etc/nix-darwin/flake.nix` from `utils/templates/nix-darwin-flake.nix` and activates it.  Apple Silicon follows `nixpkgs-unstable`; Intel is pinned to the 26.05 release, the last with `x86_64-darwin`.  A Mac that already has a flake keeps it.
+- Any script started by an older bash relaunches itself in the nix-darwin one.
+
+Packages are not installed one at a time: before linking, `pull.sh` collects the `nix` files of every package in the machine file into `/etc/nix-darwin/dotfiles-packages.nix` and runs `sudo darwin-rebuild switch` when that list changed.  The flake must have `./dotfiles-packages.nix` in its `modules` list; the template does, and `pull.sh` offers to add it to a handwritten flake.
+
 ### Windows prerequisites
 
 - Git for Windows (installed before MSYS2 for best native integration)
@@ -67,7 +91,7 @@ Not meant to be run directly — source it.  Sets up all `DOT*` and `SECRETSDIR`
 ### `deploy.sh`
 
 ```bash
-./deploy.sh [--debug] [--debug2] [--trace] [<machine-name>]
+./deploy.sh [--debug] [--debug2] [--trace] [--yes] [<machine-name>]
 ```
 
 Initializes this machine in the repo.  Typically, run once per new machine, but is safe to re-run.
@@ -87,7 +111,7 @@ Initializes this machine in the repo.  Typically, run once per new machine, but 
 | --- | --- | --- |
 | `<machine-name>` | No (auto-detected if already deployed) | Identifier for this machine; becomes the filename under `machines/` |
 
-**Common flags:** `--debug`, `--debug2`, `--trace` (see [Debugging flags](#debugging-flags)).
+**Common flags:** `--yes`, `--debug`, `--debug2`, `--trace` (see [Common flags](#common-flags)).
 
 After running `deploy.sh`, add additional packages with `add.sh` or by editing `machines/<machine-name>` directly and then running `pull.sh`.
 
@@ -113,7 +137,7 @@ Adds a package to the active machine's package list and immediately deploys it.
 | --- | --- | --- |
 | `<package-name>` | Yes | Name of a package directory under `pkgs/` |
 
-**Common flags:** `--debug`, `--debug2`, `--trace` (see [Debugging flags](#debugging-flags)).
+**Common flags:** `--yes`, `--debug`, `--debug2`, `--trace` (see [Common flags](#common-flags)).
 
 ---
 
@@ -142,7 +166,7 @@ Pulls the latest repo state and deploys symlinks for all packages (or a single p
 | --- | --- | --- |
 | `<package-name>` | No | Restrict deployment to one package already in the machine file |
 
-**Common flags:** `--debug`, `--debug2`, `--trace` (see [Debugging flags](#debugging-flags)).
+**Common flags:** `--yes`, `--debug`, `--debug2`, `--trace` (see [Common flags](#common-flags)).
 
 **Exit code:** number of packages that failed (0 = all succeeded).
 
@@ -164,12 +188,13 @@ Intended to remove a package from the active machine file and un-deploy its syml
 
 ---
 
-## Debugging flags
+## Common flags
 
 Every script that sources `utils/common.sh` (all top-level scripts) accepts these flags before any positional arguments:
 
 | Flag | Effect |
 | --- | --- |
+| `--yes`, `-y` | Answers yes to every prompt (`DOTYES=1`), for unattended runs such as a devcontainer build.  That includes replacing an existing file with a link.  Pass the machine name to `deploy.sh` explicitly there, since a container's hostname is random. |
 | `--debug` | Enables debug output (`DEBUG=1`).  Prints a `[DEBUG]` prefix on internal diagnostic messages. |
 | `--debug2` | Verbose debug with `file:line` prefix on every debug message (`DEBUG=2`). |
 | `--trace` | Enables `set -x` bash tracing with a clean source-relative `PS4` prompt, plus sets `DEBUG=1`. |
@@ -188,7 +213,11 @@ pkgs/<name>/
 ├── root/          # contents are linked into /   (one level skipped, see below)
 ├── userprofile/   # contents are linked into $USERPROFILE (Windows only)
 ├── noln           # optional: paths to never link as a whole (see below)
-└── norecurse      # optional: subdirectory paths to not descend into
+├── norecurse      # optional: subdirectory paths to not descend into
+├── wincopy        # optional: files copied instead of linked on Windows (see below)
+├── os             # optional: the systems the package supports (see below)
+├── msys2, apt, dnf, pacman, nix   # optional: system packages to install, one file per manager
+└── pre-home.sh, pre-root.sh, pre-userprofile.sh   # optional: hooks sourced before each tree is linked
 ```
 
 ### `home/`
@@ -201,7 +230,25 @@ Same idea but targets `/`.  The root directory itself is never linked — the sc
 
 ### `userprofile/` (Windows only)
 
-Same as `home/` but targets the Windows user profile directory (`$USERPROFILE`) via `cygpath`.  Only processed when both `pkgs/<name>/userprofile/` exists and `$USERPROFILE` is a valid directory.
+Same as `home/` but targets the Windows user profile directory (`$USERPROFILE`) via `cygpath`.  Only processed on Windows, when `$USERPROFILE` is a valid directory.
+
+### `os`
+
+Lists the systems a package supports, one of `windows`, `linux` or `darwin` per line.  `pull.sh` skips the package with a warning anywhere else, so a Windows-only package in the wrong machine file does no harm.  A package without the file supports every system.
+
+### System package lists
+
+Each of `msys2`, `apt`, `dnf`, `pacman` and `nix` lists the system packages the package needs under that manager, one name per line, `#` for comments.  Names differ between managers (`base-devel`, `build-essential`, `@development-tools`), which is why there is one file each; a package absent from a manager is left out of its file and, where needed, installed by a hook instead.  Only the file of the detected manager is read, before the package is linked.  `apt`, `dnf` and `pacman` installs go through `sudo` unless already root, and are skipped with a warning when neither is possible.
+
+### Hooks
+
+`pre-home.sh`, `pre-root.sh` and `pre-userprofile.sh` are sourced by `pull_pkg` just before the matching tree is linked, and run even when the package has no such tree.  They can use every helper, `$DOTOS` and `$DOTPKGMGR`, and should use `confirm` for a yes/no question so that `--yes` works.
+
+### Shell snippets
+
+Packages add to the interactive shell by putting a file in `home/.bashrc.d/`.  Despite the name the directory is shared: `.bashrc` sources it with `DOTSHELL=bash`, and the `zsh` package's `.zshrc` sources it with `DOTSHELL=zsh`, followed by `~/.zshrc.d/` for zsh-only files.  A snippet that works in both shells uses `$DOTSHELL` where the shell name matters (`fnm env --shell "$DOTSHELL"`); a bash-only one starts with `[ -n "$BASH_VERSION" ] || return 0`.
+
+The `zsh` package uses oh-my-zsh, which is a git checkout and not a system package: its `pre-home.sh` clones it into `~/.oh-my-zsh` and clones each plugin listed in `pkgs/zsh/omz-plugins` (`name url` per line) into its `custom/plugins`.
 
 ---
 
@@ -261,7 +308,7 @@ Each `pull_pkg` call runs in its own subshell, so a failure in one package's lin
 
 Certain high-traffic directories are never linked as a whole regardless of package contents, to prevent accidentally replacing your entire `~/.config` with a symlink.  These are defined in `utils/noln_lists.sh`:
 
-- **`HOME_NOLN`** — `.local/`, `.config/`, `.bashrc.d/`, `.local/templates/`
+- **`HOME_NOLN`** — `.local/`, `.config/`, `.bashrc.d/`, `.zshrc.d/`, `.local/templates/`
 - **`USERPROFILE_NOLN`** — everything in `HOME_NOLN` plus common Windows user-profile directories (`AppData/`, `Desktop/`, `Documents/`, etc.)
 - **`ROOT_NOLN`** — all standard FHS top-level and second-level directories (`bin/`, `etc/`, `usr/bin/`, `var/log/`, etc.)
 
@@ -283,6 +330,17 @@ This causes the `templates/` directory to be descended into rather than linked a
 ### Per-package `norecurse` file
 
 A package can prevent the linking system from recursing into a specific subdirectory by adding a `norecurse` file at the package root.  Each line is a path relative to the package root with a trailing slash.  Useful for directories that contain auto-generated files that should not be managed as symlinks.
+
+### Per-package `wincopy` file (Windows only)
+
+Some Windows programs save a file by writing a new one and renaming it over the old, which replaces a symlink with a regular file: Claude Code does this to `~/.claude/CLAUDE.md` and `settings.json`, and the Git for Windows installer to `~/.gitconfig`.  A package lists such files in a `wincopy` file at the package root, one path per line relative to the package root (e.g. `userprofile/.gitconfig`).  On Windows each listed file is copied instead of linked, and the directories above it are never linked as a whole; elsewhere the file is ignored, and the files are linked as usual.
+
+`pull.sh` keeps the two copies in step, so `git status` in the repo shows what a program changed:
+
+1. Before `git pull`, a live copy that changed since it was last copied, while the repo file did not, is copied back into the repo.  `git pull` then guards it like any uncommitted edit: if upstream changed the same file, the pull is refused and both versions are kept.
+2. After `git pull`, the repo file is copied out.  When the live copy also changed since the last copy (or the file was never copied on this machine), the pull shows the diff and asks before replacing it.
+
+`~/.config/dotfiles/wincopies` records, for each live copy, the hash of what was last copied; it is how a pull tells which side changed.  Dropping the package removes the live copies that match the repo and keeps any that differ.
 
 ---
 
@@ -375,7 +433,7 @@ Single-file mode is useful when adding a new secret and wanting to assign it a n
 ### `secrets/rmcrypt.sh`
 
 ```bash
-secrets/rmcrypt.sh [--dry] [--both] <path-to-plaintext-or-ciphertext-file-or-dir>
+secrets/rmcrypt.sh [--dry] [--both] [<path-to-plaintext-or-ciphertext-file-or-dir>]
 ```
 
 Removes the plaintext or ciphertext counterpart(s) of a given file from the repo.
@@ -392,6 +450,8 @@ Without `--both`:
 - If `<path>` is in `ciphertext/`, deletes the matching file in `plaintext/`.
 
 This lets you cleanly remove a secret from one side without manually computing the mirror path.
+
+With no `<path>`, the script prunes instead: it lists every file in `ciphertext/` that has no file in `plaintext/`, asks once for confirmation, then deletes them, so that `ciphertext/` stays a mirror of `plaintext/`.  `--dry` only prints the list.  It refuses to run when nothing in `ciphertext/` has a plaintext file (a fresh clone before `decrypt.sh`).
 
 ---
 

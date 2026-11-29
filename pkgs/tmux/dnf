@@ -1,0 +1,4 @@
+# list packages needed for dnf
+
+tmux
+fzf

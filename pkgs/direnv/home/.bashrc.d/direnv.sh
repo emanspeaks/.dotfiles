@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # eval "$(direnv hook bash)"
 
+command -v direnv >/dev/null 2>&1 || return 0
+# the manual hook below works around MSYS2 path problems; everywhere else use the stock one
+if [ -z "$MSYSTEM" ] || [ -z "$BASH_VERSION" ]; then
+  eval "$(direnv hook "${DOTSHELL:-bash}")"
+  return 0
+fi
+
 export _DIRENV_PATH="$(command -v direnv)"
 
 # manual direnv hook that fixes slash problems

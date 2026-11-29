@@ -27,6 +27,10 @@ parse_args() {
         set_trace
         shift
         ;;
+      --yes|-y)
+        export DOTYES=1
+        shift
+        ;;
       -*)
         handle_option "$@"
         consumed=$?

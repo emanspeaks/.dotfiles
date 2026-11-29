@@ -25,10 +25,22 @@ noln_for_pkgdir_home_root_userprofile() {
   if [ -f "$pkgdir_nolnfile" ]; then
     debug "$BASH_SOURCE" "$LINENO" found noln file "$pkgdir_nolnfile"
     parse_pattern_file_linesref "$pkgdir_nolnfile" pkgdir_noln
-    filter_noln home_noln_ref "home" "${pkgdir_noln[@]}"
-    filter_noln root_noln_ref "root" "${pkgdir_noln[@]}"
-    filter_noln userprofile_noln_ref "userprofile" "${pkgdir_noln[@]}"
   fi
+
+  # wincopy files are copied, not linked, and the dirs above them are never linked whole
+  local copies=() entry
+  wincopy_entries_pkgdir_ref "$pkgdir" copies
+  for entry in "${copies[@]}"; do
+    pkgdir_noln+=("$entry")
+    while [[ "$entry" == */*/* ]]; do
+      entry="${entry%/*}"
+      pkgdir_noln+=("$entry/")
+    done
+  done
+
+  filter_noln home_noln_ref "home" "${pkgdir_noln[@]}"
+  filter_noln root_noln_ref "root" "${pkgdir_noln[@]}"
+  filter_noln userprofile_noln_ref "userprofile" "${pkgdir_noln[@]}"
 }
 
 # Per-package norecurse entries, newline separated, so each file is read once per run

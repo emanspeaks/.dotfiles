@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # this file is sourced by pull.sh, so any functions or variables there are available here
 
+# shellcheck disable=SC2168
 local -A winenv
 get_win_env_assocref winenv
 # cygbashpath=$(cygpath -wa "$(which bash)")

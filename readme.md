@@ -4,6 +4,10 @@ Randy's dotfiles repo
 
 Stores all my dotfiles and config files for both Linux and Windows, all in one place!
 
+## Linux and macOS
+
+Linux needs bash 4.3 or newer and one of `apt`, `dnf`, `pacman` or `nix`.  On macOS, `deploy.sh` installs Nix and [nix-darwin](https://github.com/nix-darwin/nix-darwin) when they are missing and relaunches itself in their bash; see the [User Guide](docs/user_guide.md#macos).
+
 ## Windows
 
 In order to use this on Windows, the following conditions must be true:

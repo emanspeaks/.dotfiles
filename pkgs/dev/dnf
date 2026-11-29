@@ -1,0 +1,12 @@
+# list packages needed for dnf
+
+@development-tools
+python3
+cmake
+gcc
+cloc
+qemu
+gdb
+gcc-gfortran
+glab
+# scc is not packaged; gdb covers gdb-multiarch

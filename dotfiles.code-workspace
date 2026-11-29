@@ -2,6 +2,9 @@
 	"folders": [
 		{
 			"path": "."
+		},
+		{
+			"path": "../../../../scratch/git/avault"
 		}
 	],
 	"settings": {
@@ -11,16 +14,70 @@
 			"**/node_modules/**": true,
 			"pkgs/04-windows/home/git/**": true,
 			"pkgs/04-windows/userprofile/git/**": true,
+			"**/.zig-cache/**": true,
+			"**/zig-pkg/**": true,
+			"**/zig-cache*/**": true,
+			"**/zig-out/**": true,
 		},
 		"files.watcherExclude": {
 			"**/node_modules/**": true,
 			"pkgs/04-windows/home/git/**": true,
 			"pkgs/04-windows/userprofile/git/**": true,
+			"**/.zig-cache/**": true,
+			"**/zig-pkg/**": true,
+			"**/zig-cache*/**": true,
+			"**/zig-out/**": true,
+		},
+		"search.exclude": {
+			"**/.zig-cache/**": true,
+			"**/zig-pkg/**": true,
+			"**/zig-out/**": true,
 		},
     "files.associations": {
       "VERSION": "plaintext",
       ".local-gitignore": "gitignore",
-      // ".github/workflows/exempt.txt": "gitignore"
+      // ".github/workflows/exempt.txt": "gitignore",
+      "apt": "plaintext",
+      "dnf": "plaintext",
+      "msys2": "plaintext",
+      "nix": "plaintext",
+      "omz-plugins": "plaintext",
+      "pacman": "plaintext",
+      "wincopy": "plaintext",
     },
+		"terminal.integrated.automationProfile.windows": {
+			"path": "C:\\windows\\system32\\cmd.exe",
+		},
+		"ltex.additionalRules.motherTongue": "en-US",
+		// avault builds with the official release, not the local dev build
+		"zig.version": "0.17.1",
+		"zig.zls.enabled": "on",
+		"zig.zls.inlayHintsShowParameterName": false,
+		"zig.zls.inlayHintsExcludeSingleArgument": false,
+		"zig.zls.inlayHintsShowBuiltin": false,
+		"zig.zls.inlayHintsShowStructLiteralFieldType": false,
+		"zig.zls.inlayHintsShowVariableTypeHints": false,
+		"zig.zls.warnStyle": true,
+		"zig.zls.enableArgumentPlaceholders": false,
+		"debug.onTaskErrors": "abort",  // will switch to problems pane otherwise
+		"editor.semanticTokenColorCustomizations": {
+			"rules": {
+				"*.deprecated": {
+					// highlight semantic tokens that are marked as "deprecated"
+					"strikethrough": true
+				},
+			},
+		},
+	},
+	"extensions": {
+		"recommendations": [
+			"ziglang.vscode-zig",
+			"ms-vscode.cpptools",  // windows debug
+			"timonwong.shellcheck",
+			"DavidAnson.vscode-markdownlint",
+			"streetsidesoftware.code-spell-checker",
+			"streetsidesoftware.code-spell-checker-win32",
+			"ltex-plus.vscode-ltex-plus",
+		]
 	}
 }

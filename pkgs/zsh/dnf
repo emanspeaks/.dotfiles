@@ -1,0 +1,6 @@
+# list packages needed for dnf
+
+zsh
+fzf
+git
+curl

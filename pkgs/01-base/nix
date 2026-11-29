@@ -1,0 +1,15 @@
+# list packages needed for nix (nixpkgs attribute names)
+
+# GNU tools the dotfiles scripts rely on
+bash
+coreutils
+findutils
+gnused
+gnugrep
+
+curl
+git
+rsync
+unzip
+neovim
+python3

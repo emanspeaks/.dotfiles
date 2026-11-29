@@ -1,0 +1,13 @@
+# list packages needed for apt
+
+build-essential
+python3
+cmake
+gcc
+cloc
+qemu-system
+gdb
+gdb-multiarch
+gfortran
+glab
+# scc is not packaged

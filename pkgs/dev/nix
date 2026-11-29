@@ -1,0 +1,12 @@
+# list packages needed for nix (nixpkgs attribute names)
+
+python3
+cmake
+# gfortran also provides gcc and g++
+gfortran
+cloc
+scc
+qemu
+glab
+# gdb does not build for aarch64-darwin
+#gdb

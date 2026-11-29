@@ -146,7 +146,8 @@ drop_pkg() {
   local drop_root_filenoln=()
   local drop_userprofile_filenoln=()
   noln_for_pkgdir_home_root_userprofile "$pkgdir" drop_home_filenoln drop_root_filenoln drop_userprofile_filenoln
-
+  # before the walk, so dirs left empty by it are cleaned up
+  wincopy_drop_pkg "$pkg"
 
   if [ -d "$pkgdir/home" ]; then
     pkg_info "* Dropping home for package $pkg"
@@ -160,7 +161,7 @@ drop_pkg() {
     drop_src_dest_skiplevel_fullnolnref_noln "$pkgdir/root" / 1 drop_root_noln "${drop_root_noln[@]}"
   fi
 
-  if [ -d "$pkgdir/userprofile" -a -d "$USERPROFILE" ]; then
+  if [ -d "$pkgdir/userprofile" ] && has_userprofile; then
     pkg_info "* Dropping userprofile for package $pkg"
     local drop_userprofile_noln=("${USERPROFILE_NOLN[@]}" "${drop_userprofile_filenoln[@]}")
     drop_src_dest_skiplevel_fullnolnref_noln "$pkgdir/userprofile" "$(cygpath -ua "$USERPROFILE")" 0 drop_userprofile_noln "${drop_userprofile_noln[@]}"

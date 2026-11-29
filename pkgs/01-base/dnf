@@ -1,0 +1,10 @@
+# list packages needed for dnf
+
+@development-tools
+curl
+git
+man-db
+rsync
+unzip
+neovim
+python3

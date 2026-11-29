@@ -8,6 +8,8 @@ if [ -z "$DOTFILES" ]; then
   echo "Error: Unable to determine DOTFILES directory. Please set the DOTFILES environment variable." >&2
   exit 1
 fi
+# lets bootstrap.sh install nix-darwin on a Mac that lacks it
+DOT_BOOTSTRAP_INSTALL=1
 . "$DOTFILES/utils/common.sh"
 
 machine=
@@ -23,11 +25,11 @@ shift $#
 machine=${machine:-$(get_machine_name)}
 if [ -z "$machine" -a -n "$HOSTNAME" ]; then
   info "No machine name provided. Use current hostname '$HOSTNAME' as machine name?"
-  read -p "(y/n) " yn
-  case $yn in
-    [Yy]* ) machine=$HOSTNAME;;
-    * ) die "Machine name is required. Please provide a machine name as an argument or set the HOSTNAME environment variable.";;
-  esac
+  if confirm; then
+    machine=$HOSTNAME
+  else
+    die "Machine name is required. Please provide a machine name as an argument or set the HOSTNAME environment variable."
+  fi
 fi
 [ -n "$machine" ] || die "No machine name provided. Usage: $0 <machine-name>"
 
@@ -58,7 +60,7 @@ init_machine_base_pkgdir
 if [ ! -s "$DOTMACHFILE" ]; then
   echo "01-base" >> "$DOTMACHFILE"
   echo "$MACHINEPKG" >> "$DOTMACHFILE"
-  if [ "$(which_os)" == "windows" ]; then
+  if [ "$DOTOS" == "windows" ]; then
     echo "00-msys2" >> "$DOTMACHFILE"
     echo "04-windows" >> "$DOTMACHFILE"
   fi
@@ -71,7 +73,7 @@ if [ ! -s "$DOTMACHFILE" ]; then
   echo "nvim" >> "$DOTMACHFILE"
 fi
 
-read -p "Ready to pull, press Enter to continue..." DUMMY
+pause "Ready to pull, press Enter to continue..."
 . "$DOTFILES/pull.sh"
 
 success "Dotfiles repo initialized for machine $machine"

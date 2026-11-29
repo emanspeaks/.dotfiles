@@ -1,0 +1,6 @@
+# list packages needed for apt
+
+zsh
+fzf
+git
+curl

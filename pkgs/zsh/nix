@@ -1,0 +1,4 @@
+# list packages needed for nix (nixpkgs attribute names)
+
+zsh
+fzf

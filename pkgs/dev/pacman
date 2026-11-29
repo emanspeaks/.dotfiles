@@ -1,0 +1,12 @@
+# list packages needed for pacman
+
+base-devel
+python
+cmake
+gcc
+cloc
+qemu-full
+gdb
+gcc-fortran
+glab
+# scc and gdb-multiarch are AUR only

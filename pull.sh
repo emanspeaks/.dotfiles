@@ -12,23 +12,33 @@ handle_positional_args() {
 parse_args "$@"
 shift $#
 
+# Sets pkgs to the packages named on the command line, or else every one in $DOTMACHFILE
+select_pkgs() {
+  local filepkgs pkg
+  filepkgs=$(parse_pattern_file "$DOTMACHFILE")
+  if [ -n "$inputpkgs" ]; then
+    pkgs=()
+    for pkg in "${inputpkgs[@]}"; do
+      if grep -qxF -- "$pkg" <<< "$filepkgs"; then
+        pkgs+=("$pkg")
+      else
+        die "Package $pkg not found in $DOTMACHFILE"
+      fi
+    done
+  else
+    readarray -t pkgs < <(echo "$filepkgs")
+  fi
+}
+
 success "Pulling dotfiles packages..."
 cd "$DOTFILES" || die "Cannot cd to $DOTFILES"
+# live copies go back into the repo first, so git pull guards their edits like any others
+select_pkgs
+wincopy_harvest_pkgs "${pkgs[@]}"
 git pull || warn "Failed to pull latest changes from git. Continuing with local copy of dotfiles."
+select_pkgs
 
-filepkgs=$(parse_pattern_file "$DOTMACHFILE")
-if [ -n "$inputpkgs" ]; then
-  pkgs=()
-  for pkg in "${inputpkgs[@]}"; do
-    if grep -qxF -- "$pkg" <<< "$filepkgs"; then
-      pkgs+=("$pkg")
-    else
-      die "Package $pkg not found in $DOTMACHFILE"
-    fi
-  done
-else
-  readarray -t pkgs < <(echo "$filepkgs")
-fi
+syspkg_prepare
 
 pulled=0
 failed=0
@@ -49,6 +59,8 @@ for pkg in "${pkgs[@]}"; do
         (( failed++ ))
         warn "Failed to drop package $pkg. Continuing with next package."
       fi
+    elif ! pkg_supports_os "$(pkg_name_to_pkgdir "$pkg")"; then
+      warn "Package $pkg does not support $DOTOS. Skipping pull for this package."
     elif pull_pkg "$pkg" 0; then
       (( pulled++ ));
     else
@@ -79,7 +91,7 @@ fi
 echo
 if [ $failed -eq 0 ]; then
   rcscript=
-  ppcmdline=$(tr -d '\0' < /proc/$PPID/cmdline)
+  ppcmdline=$(parent_cmdline)
   # shellcheck disable=SC2088  # literal ~ for display only
   case "$ppcmdline" in
     *bash*) rcscript='~/.bashrc' ;;
@@ -88,7 +100,7 @@ if [ $failed -eq 0 ]; then
   if [ -n "$rcscript" ]; then
     success "Don't forget to run \`. $rcscript\` to apply any changes to your current shell session"
   else
-    warn "Unknown parent shell. \`cat /proc/$PPID/cmdline\`='$ppcmdline'"
+    warn "Unknown parent shell. Command line of PID $PPID is '$ppcmdline'"
   fi
 else
   error "Dotfiles pull completed with $failed failures.  You should investigate before refreshing your shell session."

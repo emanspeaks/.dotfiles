@@ -70,44 +70,34 @@ try_set_link() {
       if [[ "$linktgt" == "$DOTPKGDIR/"* ]]; then
         error "Existing link $dest -> $linktgt in another dotfiles pkg."
         warn "Would you like to replace it with the new link (-> $src)?"
-        read -p "(y/n) " yn
-        case $yn in
-          [Yy]* )
-            debug "$BASH_SOURCE" "$LINENO" "${INVERT}Replacing link $dest with correct link to $src${NOINVERT}"
-            rm "$dest" || die "Failed to remove existing link $dest"
-            safe_link "$src" "$dest"
-            return 1
-            ;;
-          *)
-            die "Cannot proceed with existing incorrect links.  Please resolve the conflict at $dest manually and try again."
-        esac
+        if confirm; then
+          debug "$BASH_SOURCE" "$LINENO" "${INVERT}Replacing link $dest with correct link to $src${NOINVERT}"
+          rm "$dest" || die "Failed to remove existing link $dest"
+          safe_link "$src" "$dest"
+          return 1
+        else
+          die "Cannot proceed with existing incorrect links.  Please resolve the conflict at $dest manually and try again."
+        fi
       else
         die "Existing link $dest -> $linktgt is outside dotfiles.  Cannot proceed with conflicting link."
       fi
       ;;
     3)
       error "Target $dest exists but is not a link. Would you like to diff?"
-      read -p "(y/n) " yn
-      case $yn in
-        [Yy]* )
-          diff -u "$dest" "$src"
-          info "After reviewing the diff, would you like to replace $dest with a link to $src?"
-          read -p "(y/n) " yn2
-          case $yn2 in
-            [Yy]* )
-              debug "$BASH_SOURCE" "$LINENO" "${INVERT}Replacing file $dest with link to $src${NOINVERT}"
-              rm "$dest" || die "Failed to remove existing file $dest"
-              safe_link "$src" "$dest"
-              return 1
-              ;;
-            *)
-              die "Cannot proceed with existing conflicting file.  Please resolve the conflict at $dest manually and try again."
-          esac
-          ;;
-        *)
+      if confirm; then
+        diff -u "$dest" "$src"
+        info "After reviewing the diff, would you like to replace $dest with a link to $src?"
+        if confirm; then
+          debug "$BASH_SOURCE" "$LINENO" "${INVERT}Replacing file $dest with link to $src${NOINVERT}"
+          rm "$dest" || die "Failed to remove existing file $dest"
+          safe_link "$src" "$dest"
+          return 1
+        else
           die "Cannot proceed with existing conflicting file.  Please resolve the conflict at $dest manually and try again."
-          ;;
-      esac
+        fi
+      else
+        die "Cannot proceed with existing conflicting file.  Please resolve the conflict at $dest manually and try again."
+      fi
       ;;
     *)
       die "Unexpected return value from is_link_match"

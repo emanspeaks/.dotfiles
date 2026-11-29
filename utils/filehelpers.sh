@@ -47,5 +47,18 @@ pkg_in_machfile() {
 # (files, links and non-empty directories)
 list_top_entries() {
   local -n _top_ref="$2"
-  readarray -t _top_ref < <(find "$1" -mindepth 1 -maxdepth 1 \( -type f -o -type l -o \( -type d -a ! -empty \) \) -printf '%P\n' | sort -u)
+  local _top_entry _top_sub _top_restore
+  # globs, not find -printf, which BSD find lacks
+  _top_restore=$(shopt -p nullglob dotglob)
+  shopt -s nullglob dotglob
+  _top_ref=()
+  for _top_entry in "${1%/}"/*; do
+    if [[ -L "$_top_entry" || -f "$_top_entry" ]]; then
+      _top_ref+=("${_top_entry##*/}")
+    elif [[ -d "$_top_entry" ]]; then
+      _top_sub=("$_top_entry"/*)
+      [[ ${#_top_sub[@]} -gt 0 ]] && _top_ref+=("${_top_entry##*/}")
+    fi
+  done
+  eval "$_top_restore"
 }

@@ -9,7 +9,7 @@ if [ -f /etc/bashrc ]; then
 fi
 
 # User specific environment
-if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+if [[ "$PATH" != *"$HOME/.local/bin:$HOME/bin:"* ]]; then
   PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 fi
 export PATH
@@ -19,6 +19,8 @@ add_prompt_cmd() {
     if [[ "$(declare -p PROMPT_COMMAND 2>&1)" == "declare -a"* ]]; then
       export PROMPT_COMMAND=("$1" "${PROMPT_COMMAND[@]}")
     else
+      # only reached when PROMPT_COMMAND is not an array
+      # shellcheck disable=SC2178
       export PROMPT_COMMAND="$1${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
     fi
   fi
@@ -55,6 +57,9 @@ alias envs='env | sort'
 alias bashrc='. ~/.bashrc'
 
 # User specific aliases and functions
+# ~/.bashrc.d is shared with zsh (see .zshrc); DOTSHELL tells a snippet which shell runs it,
+# and a bash-only snippet starts with [ -n "$BASH_VERSION" ] || return 0
+DOTSHELL=bash
 if [ -d ~/.bashrc.d ]; then
   for rc in ~/.bashrc.d/*; do
     if [ -f "$rc" ]; then

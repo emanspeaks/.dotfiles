@@ -10,6 +10,12 @@ export MSYS=winsymlinks:nativestrict
 
 alias nvim=/ucrt64/bin/nvim
 
+alias scr="cd /c/scratch"
+alias cdgit="cd /c/scratch/git"
+
+# the prompt and the command-not-found handler below are bash only
+[ -n "$BASH_VERSION" ] || return 0
+
 PS1="\[\e]0;\w\a\]\[\e[32m\]\u@\h \[\e[35m\]$MSYSTEM\[\e[0m\] \[\e[33m\]\w\[\e[0m\]\[\e[36m\]"
 GIT_EXEC_PATH="$(git --exec-path 2>/dev/null)"
 COMPLETION_PATH="${GIT_EXEC_PATH%/libexec/git-core}"
@@ -26,9 +32,6 @@ PS1="$PS1"'\[\033[0m\]'        # change color
 PS1="$PS1"'\n'                 # new line
 PS1="$PS1"'$ '                 # prompt: always $
 export PS1
-
-alias scr="cd /c/scratch"
-alias cdgit="cd /c/scratch/git"
 
 command_not_found_handle() {
   local raw_cmd="$*"

@@ -2,6 +2,7 @@ HOME_NOLN=(
   ".local/"
   ".config/"
   ".bashrc.d/"
+  ".zshrc.d/"
   ".local/templates/"
   ".local/bin/"
   ".ssh/"

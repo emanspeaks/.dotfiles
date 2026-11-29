@@ -113,3 +113,11 @@ export EDITOR='nvim'
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 source ~/.zsh_profile
+
+# Shell snippets from the dotfiles packages. ~/.bashrc.d is shared with bash: DOTSHELL tells
+# a snippet which shell runs it, and bash-only ones return early. ~/.zshrc.d is zsh only.
+DOTSHELL=zsh
+for rc in ~/.bashrc.d/*(N) ~/.zshrc.d/*(N); do
+  [ -f "$rc" ] && . "$rc"
+done
+unset rc
