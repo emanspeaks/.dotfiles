@@ -48,6 +48,7 @@ gitignored
 GREENBG
 gsudo
 hwclock
+INFILE
 inputpkgs
 linktgt
 LTBLUE
@@ -113,6 +114,7 @@ ThePrimeagen
 throwbeadsnswim
 ttypid
 un-deploy
+VAULTID
 wezterm
 WHITEBG
 winenv

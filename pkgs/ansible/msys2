@@ -14,4 +14,7 @@
 #base-devel:
 #qemu:u
 #gdb:u
+
 ansible-core:
+# this doesn't really work well on windows, just don't even try
+#ansible:
