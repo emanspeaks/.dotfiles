@@ -26,6 +26,5 @@ export DOTMACHDIR="$DOTFILES/machines"
 export DOTPKGDIR="$DOTFILES/pkgs"
 export SECRETSDIR="$DOTFILES/secrets"
 
-if command -v python3 >/dev/null 2>&1; then
-  [ -f "$SECRETSDIR/ansible-env.sh" ] && . "$SECRETSDIR/ansible-env.sh"
-fi
+# avault, not Python, makes the list now; quiet where avault cannot run
+[ -f "$SECRETSDIR/ansible-env.sh" ] && . "$SECRETSDIR/ansible-env.sh"
