@@ -45,13 +45,13 @@ After `deploy.sh` completes, the `~/.local/bin/dot-*` convenience wrappers insta
 | System | Package manager (`DOTPKGMGR`) | Notes |
 | --- | --- | --- |
 | Windows (MSYS2) | `msys2` (`pacboy`) | The only system where `userprofile/` trees are linked |
+| macOS | `nix-darwin` | See [macOS](#macos) |
+| Linux with Nix | `nix` (`nix profile install`) | Preferred over the distribution's manager whenever Nix is installed |
 | Debian, Ubuntu | `apt` | |
 | Fedora, RHEL | `dnf` | |
 | Arch | `pacman` | |
-| macOS | `nix-darwin` | See [macOS](#macos) |
-| other Linux with Nix | `nix` (`nix profile install`) | Fallback when none of the above is found |
 
-`utils/oshelpers.sh` sets `DOTOS` (`windows`, `linux` or `darwin`) and `utils/pkgmgrhelpers.sh` sets `DOTPKGMGR`, once per run; both are exported so the scripts a script starts do not detect again.  The manager is `msys2` inside MSYS2, `nix-darwin` on a Mac, and otherwise the first of `apt-get`, `dnf`, `pacman` and `nix` that is installed.  Set `DOTPKGMGR` yourself to override the choice.
+`utils/oshelpers.sh` sets `DOTOS` (`windows`, `linux` or `darwin`) and `utils/pkgmgrhelpers.sh` sets `DOTPKGMGR`, once per run; both are exported so the scripts a script starts do not detect again.  The manager is `msys2` inside MSYS2, `nix-darwin` on a Mac, and otherwise the first of `nix`, `apt-get`, `dnf` and `pacman` that is installed: Nix wherever it is installed, the distribution's manager only without it.  Set `DOTPKGMGR` yourself to override the choice.
 
 The scripts need bash 4.3 or newer.  The shell snippets they deploy work in both bash and zsh (see [Shell snippets](#shell-snippets)).
 
