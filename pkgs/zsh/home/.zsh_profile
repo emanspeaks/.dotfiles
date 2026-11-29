@@ -1,0 +1,71 @@
+setopt globdots
+zstyle ':completion:*' special-dirs false
+
+export XDG_CONFIG_HOME=$HOME/.config
+VIM="nvim"
+
+increaseWatchers() {
+    sudo sysctl fs.inotify.max_user_watches=65536
+    sudo sysctl -p
+}
+
+die () {
+    echo >&2 "$@"
+    exit 1
+}
+
+addToPath() {
+    if [[ "$PATH" != *"$1"* ]]; then
+        export PATH=$PATH:$1
+    fi
+}
+
+addToPathFront() {
+    if [[ "$PATH" != *"$1"* ]]; then
+        export PATH=$1:$PATH
+    fi
+}
+
+# commitDotFiles() {
+#     pushd $DOTFILES
+#     git add .
+#     git commit -m "autocommit dotfiles"
+#     git push origin master
+#     popd
+# }
+
+FZF_SCRIPT_DIR=/usr/share/doc/fzf/examples/
+if [ -d $FZF_SCRIPT_DIR ]; then
+  source $FZF_SCRIPT_DIR/completion.zsh
+else
+  FZF_SCRIPT_DIR=/usr/share/fzf/shell
+fi
+source $FZF_SCRIPT_DIR/key-bindings.zsh
+
+export GIT_EDITOR=$VIM
+
+addToPathFront $HOME/.zig
+addToPathFront $HOME/.local/bin
+
+# Where should I put you?
+bindkey -s ^f "tmux-sessionizer\n"
+
+validateYaml() {
+    python -c 'import yaml,sys;yaml.safe_load(sys.stdin)' < $1
+}
+
+cat1Line() {
+    cat $1 | tr -d "\n"
+}
+
+alias my_ip="ip address | grep -o \"inet 192.*/\" | awk '{ print \$2 }' | tr / ' ' | xargs"
+# alias vim="$VIM"
+alias vims="NVIM_LISTEN_ADDRESS=/tmp/nvim $VIM"
+#alias python="python3"
+alias ll='ls -alh'
+alias lz='ls -alZ'
+
+PERSONAL=$XDG_CONFIG_HOME/personal
+for i in `find -L $PERSONAL`; do
+    source $i
+done
