@@ -61,7 +61,7 @@ wincopy_record() {
 # Copies the live copies of package $1 that changed, where the repo copy did not, back into the repo
 wincopy_harvest_pkg() {
   local pkgdir="$DOTPKGDIR/$1"
-  local entries=() entry src dest recorded live
+  local entries=() entry src dest recorded live repo
   wincopy_entries_pkgdir_ref "$pkgdir" entries
   for entry in "${entries[@]}"; do
     src="$pkgdir/$entry"
@@ -72,7 +72,13 @@ wincopy_harvest_pkg() {
     [[ -n "$recorded" ]] || continue
     live=$(wincopy_hash "$dest")
     [[ "$live" == "$recorded" ]] && continue
-    if [[ "$(wincopy_hash "$src")" == "$recorded" ]]; then
+    repo=$(wincopy_hash "$src")
+    # both sides changed to the same content: already in sync
+    if [[ "$live" == "$repo" ]]; then
+      wincopy_record "$dest" "$live"
+      continue
+    fi
+    if [[ "$repo" == "$recorded" ]]; then
       cp -- "$dest" "$src" || die "Failed to copy $dest back to $src"
       wincopy_record "$dest" "$live"
       info "Copied changed $dest back into $(strip_dotfiles_from_path "$src")"
