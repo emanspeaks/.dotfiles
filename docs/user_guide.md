@@ -433,7 +433,7 @@ Single-file mode is useful when adding a new secret and wanting to assign it a n
 ### `secrets/rmcrypt.sh`
 
 ```bash
-secrets/rmcrypt.sh [--dry] [--both] [<path-to-plaintext-or-ciphertext-file-or-dir>]
+secrets/rmcrypt.sh [--dry] [--both | --pull] [<path-to-plaintext-or-ciphertext-file-or-dir>]
 ```
 
 Removes the plaintext or ciphertext counterpart(s) of a given file from the repo.
@@ -442,6 +442,7 @@ Removes the plaintext or ciphertext counterpart(s) of a given file from the repo
 | --- | --- |
 | `--dry` | Print commands without executing them |
 | `--both` | Delete both the plaintext and the ciphertext file |
+| `--pull` | With no path, delete plaintext files that have no ciphertext file |
 | `<path>` | A file or directory in either `plaintext/` or `ciphertext/` |
 
 Without `--both`:
@@ -452,6 +453,8 @@ Without `--both`:
 This lets you cleanly remove a secret from one side without manually computing the mirror path.
 
 With no `<path>`, the script prunes instead: it lists every file in `ciphertext/` that has no file in `plaintext/`, asks once for confirmation, then deletes them, so that `ciphertext/` stays a mirror of `plaintext/`.  `--dry` only prints the list.  It refuses to run when nothing in `ciphertext/` has a plaintext file (a fresh clone before `decrypt.sh`).
+
+With `--pull` (and no `<path>`), the script does the inverse, to take in deletes pulled from upstream: it lists every file in `plaintext/` that has no file in `ciphertext/`, asks once for confirmation, then deletes them.  It refuses to run when nothing in `plaintext/` has a ciphertext file.  Run it only where no unencrypted new secrets are waiting.
 
 ---
 

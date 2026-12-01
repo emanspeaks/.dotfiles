@@ -165,3 +165,6 @@ zsh-only
 zstyle
 Forgejo
 Codeberg
+nix-darwin
+LaunchDaemons
+LaunchDaemon

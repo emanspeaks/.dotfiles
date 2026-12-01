@@ -35,6 +35,14 @@ Two Mac minis on the local network are reachable over SSH. Use them by alias onl
 - Kill only processes you started, matched by their own command line. Never kill an ssh session or anything interactive.
 - Do not install software, change system settings, or reboot either Mac without asking the user.
 
+### GitHub Actions runners
+
+- Each Mac also runs self-hosted GitHub Actions runners, one per GitHub organization, as LaunchDaemons under a dedicated user. In each organization both Macs are in one runner group, `self-hosted-mac` (a runner can be in one group only); the label `macos-arm64` picks the M6, `macos-x64` the Intel Mac. A guard stops them while disk space or load runs short, or while `/Users/Shared/github-runner.pause` exists.
+- They are failovers for when GitHub's hosted macOS runners are not handed out, never the default: GitHub's runners stay the default, and a repository variable moves a job to the Macs while the user has it on (`false` or unset is off; define it as `false` rather than leaving it unset). Test jobs go by label (`MACOS_ARM64_RUNNER`, `MACOS_X64_RUNNER`). Never for pull requests from forks.
+- macOS signing and notarization run on GitHub's hosted `macos-15-intel` runner only (signing needs no Apple Silicon, and GitHub's Intel Macs are handed out when its arm64 ones are not). They cannot fail over to the Macs: `codesign` fails there with `errSecInternalComponent`, because a LaunchDaemon's user has no login session, even with `SessionCreate` (tried 2026-11-30).
+- The `mac-runners` skill has the workflow pattern (avault's `ci.yml` is the model), how to add a runner for another organization, and the scripts. Which organizations and repositories use them, and the machines' local details, are in `~/.dotfiles/secrets/plaintext/chasingdaylight/mac_runners/README.md`.
+- Before a timing run, or other work a CI job would disturb, `touch` the pause file on that Mac and remove it after: the timing lock above does not stop the runners.
+
 ## Self-hosted Forgejo
 
 Some repositories live on the user's own Forgejo server instead of GitHub or Codeberg; a repository's `origin` remote says which. Git over SSH works with the user's keys. For the API (Actions variables and secrets, pull requests, issues, repository settings), everything private is in the server's folder under `~/.dotfiles/secrets/plaintext/chasingdaylight/` (the one named after its hostname, the host in a repository's `origin` remote): its `README.md` gives the server's address and API base, and which of the token files beside it to use for what. Never copy its contents into this file, a repository, a commit, an issue, a pull request or a message.
